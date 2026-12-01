@@ -1,0 +1,11 @@
+import { findOption, typeofFlag } from '../utils/index.ts';
+import { flagsTypes as FTs } from '../constants.ts';
+
+export function validateFlag(token, options) {
+	const name = findOption(token, options);
+	if (name) return name;
+	const type = typeofFlag(token);
+	if (type === FTs.longFlag) throw new Error(`Invalid long flag: '${token}'`);
+	if (type === FTs.shortFlag) throw new Error(`Invalid short flag: '${token}'`);
+	throw new Error(`Unknown option: '${token}'`);
+}
