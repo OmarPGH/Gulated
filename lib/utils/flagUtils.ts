@@ -1,5 +1,6 @@
-import { flagsTypes as FTs, flagSeparator, combinedShortFlagPattern } from '../constants.ts';
+import { flagsTypes as FTs, dataTypes as DTs, flagSeparator, combinedShortFlagPattern } from '../constants.ts';
 import { toCamelCase } from './caseConverter.ts';
+import { parseValue } from './parseValue.ts';
 
 export function typeofFlag(flag) {
 	if (typeof flag !== 'string') return;
@@ -30,4 +31,17 @@ export function parseFlags(option: string) {
 		longFlags: flags.filter((flag) => typeofFlag(flag) === FTs.longFlag),
 		shortFlags: flags.filter((flag) => typeofFlag(flag) === FTs.shortFlag),
 	};
+}
+
+export function canBeFlagValue(token, option) {
+	return token !== undefined && (
+		!typeofFlag(token) ||
+		(option.dataType === DTs.number && parseValue(token, DTs.number).type === DTs.number)
+	);
+}
+
+export function applyDefaults(args, options) {
+	for (const key in options) {
+		if (!Object.hasOwn(args, key) && options[key].defaultVal !== undefined) args[key] = options[key].defaultVal;
+	}
 }

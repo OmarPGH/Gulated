@@ -1,6 +1,6 @@
-import { typeOf, typeofFlag, parseFlags, getOptionName, findOption, splitCombinedFlags } from './utils/index.ts';
-import { validateOption, validateDataType } from './validation/index.ts';
-import { flagsTypes as FTs, dataTypes as DTs } from './constants.ts';
+import { parseValue, parseFlags, getOptionName, splitCombinedFlags, applyDefaults, canBeFlagValue } from './utils/index.ts';
+import { validateOption, validateDataType, validateFlag, validateValueType } from './validation/index.ts';
+import { dataTypes as DTs } from './constants.ts';
 
 export const input = {
 	options: {},
@@ -23,31 +23,11 @@ export const input = {
 		const args = {};
 		const separatedArgs = splitCombinedFlags(argv);
 
-		const resolveName = (token) => {
-			const name = findOption(token, options);
-			if (name) return name;
-			const type = typeofFlag(token);
-			if (type === FTs.longFlag) throw new Error(`Invalid long flag: '${token}'`);
-			if (type === FTs.shortFlag) throw new Error(`Invalid short flag: '${token}'`);
-			throw new Error(`Unknown option: '${token}'`);
-		};
-
-		const isValue = (token, option) => token !== undefined && (
-			!typeofFlag(token) ||
-			(option.dataType === DTs.number && typeOf(token, DTs.number).result === DTs.number)
-		);
-
-		const applyDefaults = () => {
-			for (const key in options) {
-				if (!Object.hasOwn(args, key) && options[key].defaultVal !== undefined) args[key] = options[key].defaultVal;
-			}
-		};
-
 		let i = 0;
 		while (i < separatedArgs.length) {
 			const currentArg = separatedArgs[i];
 			const nextArg = separatedArgs[i + 1];
-			const name = resolveName(currentArg);
+			const name = validateFlag(currentArg, options);
 			const option = options[name];
 
 			if (Object.hasOwn(args, name)) throw new Error(`'${name}' was inputted more than once`);
@@ -58,22 +38,20 @@ export const input = {
 				continue;
 			}
 
-			if (!isValue(nextArg, option)) {
+			if (!canBeFlagValue(nextArg, option)) {
 				if (option.defaultVal === undefined) throw new Error(`No data has been inputted to ${name}`);
 				args[name] = option.defaultVal;
 				i++;
 				continue;
 			}
 
-			const typeOfNextArg = typeOf(nextArg, option.dataType);
-			if (typeOfNextArg.result !== option.dataType) {
-				throw new Error(`The data type that inputted to '${name}' is wrong\nExpected: ${option.dataType}\nFound: ${typeOfNextArg.result}`);
-			}
-			args[name] = typeOfNextArg.parsed;
+			const parsedNextArg = parseValue(nextArg, option.dataType);
+			validateValueType(name, option.dataType, parsedNextArg.type);
+			args[name] = parsedNextArg.parsed;
 			i += 2;
 		}
 
-		applyDefaults();
+		applyDefaults(args, options);
 		return args;
 	},
 };
