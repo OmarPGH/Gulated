@@ -1,5 +1,4 @@
 import { flagsTypes as FTs, dataTypes as DTs, flagSeparator, combinedShortFlagPattern } from '../constants.ts';
-import { toCamelCase } from './caseConverter.ts';
 import { parseValue } from './parseValue.ts';
 
 export function typeofFlag(flag) {

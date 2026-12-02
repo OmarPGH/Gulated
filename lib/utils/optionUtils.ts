@@ -1,7 +1,10 @@
+import { shortFlagPrefix, longFlagPrefix } from '../constants.ts';
 import { toCamelCase } from './caseConverter.ts';
 
 export function getOptionName(longFlags: string[], shortFlags: string[]) {
-	return toCamelCase(longFlags[0] ?? shortFlags[0]);
+	const flag = longFlags[0] ?? shortFlags[0];
+	const prefix = flag.startsWith(longFlagPrefix) ? longFlagPrefix : shortFlagPrefix;
+	return toCamelCase(flag.slice(prefix.length));
 }
 
 export function findOption(flag: string, options) {
