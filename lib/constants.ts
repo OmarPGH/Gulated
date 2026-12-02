@@ -10,6 +10,8 @@ export const dataTypes = {
 };
 
 export const flagSeparator = ',';
+export const shortFlagPrefix = '-';
+export const longFlagPrefix = '--';
 
 export const shortFlagPattern = /^-[A-Za-z]$/;
 export const combinedShortFlagPattern = /^-[A-Za-z]{2,}$/;
