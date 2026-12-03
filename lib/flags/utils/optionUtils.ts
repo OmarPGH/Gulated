@@ -1,5 +1,5 @@
 import { shortFlagPrefix, longFlagPrefix } from '../constants.ts';
-import { toCamelCase } from './caseConverter.ts';
+import { toCamelCase } from '../../utils/index.ts';
 
 export function getOptionName(longFlags: string[], shortFlags: string[]) {
 	const flag = longFlags[0] ?? shortFlags[0];
