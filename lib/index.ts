@@ -1,9 +1,9 @@
 import { addFlag, getFlags } from './flags/index.ts';
-import type { Options } from './flags/types.ts';
+import type { Options, DataType } from './flags/types.ts';
 
 export const input = {
 	options: {} as Options,
-	add(option: string, dataType: string, defaultVal?: unknown) {
+	add(option: string, dataType: DataType, defaultVal?: unknown) {
 		addFlag(this.options, option, dataType, defaultVal);
 		return this;
 	},

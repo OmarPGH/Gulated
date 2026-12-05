@@ -1,9 +1,9 @@
 import { parseValue, parseFlags, getOptionName, splitCombinedFlags, applyDefaults, canBeFlagValue } from './utils/index.ts';
 import { validateOption, validateDataType, validateFlag, validateValueType } from './validation/index.ts';
 import { dataTypes as DTs } from './constants.ts';
-import type { Options, Args } from './types.ts';
+import type { Options, Args, DataType } from './types.ts';
 
-export function addFlag(options: Options, option: string, dataType: string, defaultVal?: unknown) {
+export function addFlag(options: Options, option: string, dataType: DataType, defaultVal?: unknown) {
 	if (typeof option !== 'string') throw new Error("Your option isn't a string");
 	const parsed = parseFlags(option);
 	validateOption(parsed, options);

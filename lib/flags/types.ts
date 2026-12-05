@@ -1,7 +1,11 @@
+import type { dataTypes } from '../constants.ts';
+
+export type DataType = keyof typeof dataTypes;
+
 export type Option = {
 	longFlags: string[],
 	shortFlags: string[],
-	dataType: string,
+	dataType: DataType,
 	defaultVal?: unknown,
 };
 
