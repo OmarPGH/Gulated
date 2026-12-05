@@ -1,7 +1,8 @@
 import { flagsTypes as FTs, dataTypes as DTs, flagSeparator, combinedShortFlagPattern } from '../constants.ts';
 import { parseValue } from './parseValue.ts';
+import type { Option, Options, Args } from '../types.ts';
 
-export function typeofFlag(flag) {
+export function typeofFlag(flag: string) {
 	if (typeof flag !== 'string') return;
 	if (flag.startsWith('--')) {
 		return FTs.longFlag;
@@ -32,15 +33,15 @@ export function parseFlags(option: string) {
 	};
 }
 
-export function canBeFlagValue(token, option) {
+export function canBeFlagValue(token: string | undefined, option: Option) {
 	return token !== undefined && (
 		!typeofFlag(token) ||
 		(option.dataType === DTs.number && parseValue(token, DTs.number).type === DTs.number)
 	);
 }
 
-export function applyDefaults(args, options) {
+export function applyDefaults(args: Args, options: Options) {
 	for (const key in options) {
-		if (!Object.hasOwn(args, key) && options[key].defaultVal !== undefined) args[key] = options[key].defaultVal;
+		if (!Object.hasOwn(args, key) && options[key]!.defaultVal !== undefined) args[key] = options[key]!.defaultVal;
 	}
 }
