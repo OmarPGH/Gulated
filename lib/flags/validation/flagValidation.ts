@@ -1,7 +1,7 @@
 import { findOption, typeofFlag } from '../utils/index.ts';
 import { flagsTypes as FTs } from '../constants.ts';
 
-export function validateFlag(token, options) {
+export function validateFlag(token: string, options: object) {
 	const name = findOption(token, options);
 	if (name) return name;
 	const type = typeofFlag(token);
