@@ -1,14 +1,9 @@
 import { findOption, getOptionName } from '../utils/index.ts';
 import { dataTypes as DTs, shortFlagPattern, longFlagPattern } from '../constants.ts';
+import type { Options, ParsedFlags } from '../types.ts';
 
-type flags_longFlags_shortFlags = {
-	flags: string[],
-	longFlags: string[],
-	shortFlags: string[],
-}
-
-export function validateOption({ flags, longFlags, shortFlags }: flags_longFlags_shortFlags, options: object) {
-	flags.forEach((flag: string, index: number) => {
+export function validateOption({ flags, longFlags, shortFlags }: ParsedFlags, options: Options) {
+	flags.forEach((flag, index) => {
 		if (!shortFlagPattern.test(flag) && !longFlagPattern.test(flag)) {
 			throw new Error(`Invalid flag: '${flag}' (use a short flag like -d, or a long flag like --save-file)`);
 		}
