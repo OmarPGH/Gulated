@@ -3,6 +3,7 @@ import { parseValue } from './parseValue.ts';
 import type { Option, Options, Args } from '../types.ts';
 
 export function typeofFlag(flag: string) {
+	if (typeof flag !== 'string') return;
 	if (flag.startsWith('--')) {
 		return FTs.longFlag;
 	} else if (flag.startsWith('-')) {

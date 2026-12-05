@@ -7,4 +7,4 @@ input
 	.add('-p, --path', 'string')
 
 console.log(input);
-console.log(input.get(process.argv.slice(2)))
+console.log(input.get())
