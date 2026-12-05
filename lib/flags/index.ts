@@ -36,7 +36,7 @@ export function getFlags(options: Options, argv = process.argv.slice(2)) {
 			continue;
 		}
 
-		if (!canBeFlagValue(nextArg, option)) {
+		if (nextArg === undefined || !canBeFlagValue(nextArg, option)) {
 			if (option.defaultVal === undefined) throw new Error(`No data has been inputted to ${name}`);
 			args[name] = option.defaultVal;
 			i++;

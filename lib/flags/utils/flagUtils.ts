@@ -33,7 +33,7 @@ export function parseFlags(option: string) {
 	};
 }
 
-export function canBeFlagValue(token: string | undefined, option: Option): token is string {
+export function canBeFlagValue(token: string | undefined, option: Option) {
 	return token !== undefined && (
 		!typeofFlag(token) ||
 		(option.dataType === DTs.number && parseValue(token, DTs.number).type === DTs.number)
