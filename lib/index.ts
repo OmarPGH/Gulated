@@ -1,5 +1,6 @@
 import { addFlag, getFlags } from './flags/index.ts';
 import type { Options, DataType } from './flags/types.ts';
+import { prompt } from './interactive/index.ts';
 
 export const input = {
 	options: {} as Options,
@@ -7,7 +8,9 @@ export const input = {
 		addFlag(this.options, option, dataType, defaultVal);
 		return this;
 	},
-	get(argv?: string[]) {
-		return getFlags(this.options, argv);
+	async get(argv?: string[]) {
+		let flags = getFlags(this.options, argv);
+		await prompt(this.options, flags);
+		return flags;
 	},
 };
