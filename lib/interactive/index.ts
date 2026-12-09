@@ -1,6 +1,7 @@
 import { dataTypes as DTs } from './constants.ts';
+import type { Options, Flags } from './types.ts';
 
-export async function prompt(options, flags) {
+export async function prompt(options: Options, flags: Flags) {
 	const optionsEntries = Object.entries(options);
 	for (const [name, value] of optionsEntries) {
 		if (value.dataType === DTs.boolean && flags[name] === undefined) {
@@ -51,7 +52,7 @@ async function booleanPrompt(name: string): Promise<boolean> {
 	while (true) {
 		const key = await readSingleKey();
 		if (key in mapKeyToValue) {
-			return mapKeyToValue[key];
+			return !mapKeyToValue[key];
 		}
 	}
 }
