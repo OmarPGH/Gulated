@@ -10,3 +10,7 @@ export type Option = {
 };
 
 export type Options = Record<string, Option>;
+
+export type Settings = {
+	askMissing?: boolean,
+};
