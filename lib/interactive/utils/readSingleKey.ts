@@ -1,3 +1,5 @@
+import { signals } from '../constants.ts';
+
 export async function readSingleKey(): Promise<string> {
 	process.stdin.setRawMode(true);
 	process.stdin.resume();
@@ -9,7 +11,7 @@ export async function readSingleKey(): Promise<string> {
 			onData = (key: Buffer) => {
 				const inputKey = key.toString().toLowerCase();
 
-				if (inputKey === "\u0003") {
+				if (signals[inputKey] === "SIGINT") {
 					process.exit(130);
 				}
 

@@ -1,7 +1,9 @@
 import { dataTypes as DTs } from '../constants.ts';
 import { booleanPrompt } from './booleanPrompt.ts';
-import type { PromptMenu } from '../types.ts';
+import { stringPrompt } from './stringPrompt.ts';
+import type { PromptsMenu } from '../types.ts';
 
-export const promptMenu: PromptMenu = {
+export const promptsMenu: PromptsMenu = {
 	[DTs.boolean]: booleanPrompt,
+	[DTs.string]: stringPrompt,
 };

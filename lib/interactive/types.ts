@@ -4,4 +4,4 @@ export type { DataType, Options } from '../types.ts';
 
 export type Flags = Record<string, unknown>;
 
-export type PromptMenu = Partial<Record<DataType, (name: string) => Promise<unknown>>>;
+export type PromptsMenu = Partial<Record<DataType, (name: string) => Promise<unknown>>>;
