@@ -1,35 +1,55 @@
 import { signals, enterKeys, backspaceKey, escapeKey } from '../constants.ts';
 import { write, rewriteLine } from './index.ts';
 
+// Match a whole terminal escape sequence or one ordinary code point.
+const inputTokens = /\x1b(?:\[[0-?]*[ -/]*[@-~]|O[@-~])?|[^]/gu;
+const incompleteEscape = /^(?:\x1b\[[0-?]*[ -/]*|\x1bO|\x1b)$/;
+
 export async function readLine(): Promise<string> {
 	process.stdin.setRawMode(true);
 	process.stdin.resume();
 
 	let onData: ((key: Buffer) => void) | undefined;
-	let text = '';
+	const characters: string[] = [];
+	const decoder = new TextDecoder();
+	let pendingEscape = '';
+	let submitted = false;
 
 	try {
 		return await new Promise<string>((resolve) => {
 			onData = (key: Buffer) => {
-				const inputKey = key.toString();
+				if (submitted) return;
+				let input = pendingEscape + decoder.decode(key, { stream: true });
+				pendingEscape = '';
 
-				if (signals[inputKey] === 'SIGINT') {
-					process.exit(130);
+				const lastEscape = input.lastIndexOf(escapeKey);
+				if (lastEscape !== -1 && incompleteEscape.test(input.slice(lastEscape))) {
+					pendingEscape = input.slice(lastEscape);
+					input = input.slice(0, lastEscape);
 				}
 
-				if (enterKeys.includes(inputKey)) {
-					write('\n');
-					resolve(text);
-					return;
+				let changed = false;
+				for (const [inputKey] of input.matchAll(inputTokens)) {
+					if (signals[inputKey as keyof typeof signals] === 'SIGINT') {
+						process.exit(130);
+					}
+
+					if (enterKeys.includes(inputKey)) {
+						submitted = true;
+						const text = characters.join('');
+						if (changed) rewriteLine(text);
+						write('\n');
+						resolve(text);
+						return;
+					}
+
+					if (inputKey.startsWith(escapeKey)) continue;
+					if (inputKey === backspaceKey) characters.pop();
+					else characters.push(inputKey);
+					changed = true;
 				}
 
-				if (inputKey === backspaceKey) {
-					text = text.slice(0, -1);
-				} else if (!inputKey.startsWith(escapeKey)) {
-					text += inputKey;
-				}
-
-				rewriteLine(text);
+				if (changed) rewriteLine(characters.join(''));
 			};
 
 			process.stdin.on('data', onData);
