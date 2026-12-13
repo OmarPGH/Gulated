@@ -8,6 +8,16 @@ make sure to review the guidelines and requirements below.
 > Failure to follow these rules will result in your Pull Request being
 > automatically closed/rejected.
 
+## AI-Assisted Contributions
+
+AI is welcome as a helper, but a human programmer must be the developer.
+
+You can use AI for ideas, explanations, debugging and code suggestions. But you must design, write and maintain the solution yourself, and understand every line you submit.
+
+Do not give a whole issue to an AI agent and open a Pull Request with its work. Fully AI-made contributions are not accepted.
+
+**Be the developer behind your contribution, not just the person who sends it.**
+
 ## DRY (Don't Repeat Yourself)
 
 **We live and breathe by the DRY principle here.**
