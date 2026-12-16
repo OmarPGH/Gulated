@@ -1,17 +1,27 @@
 import { signals, enterKeys, backspaceKey, escapeKey } from '../constants.ts';
-import { write, rewriteLine } from './index.ts';
+import { write, rewriteLine, getColumns, removeLastChar } from './index.ts';
 
 export async function readLine(): Promise<string> {
 	process.stdin.setRawMode(true);
 	process.stdin.resume();
 
 	let onData: ((key: Buffer) => void) | undefined;
+	let onResize: (() => void) | undefined;
 	let text = '';
+	let drawnColumns = getColumns();
+
+	const redraw = (previousText: string) => {
+		rewriteLine(previousText, text, drawnColumns);
+		drawnColumns = getColumns();
+	};
 
 	try {
 		return await new Promise<string>((resolve) => {
+			onResize = () => redraw(text);
+
 			onData = (key: Buffer) => {
 				const inputKey = key.toString();
+				const previousText = text;
 
 				if (signals[inputKey] === 'SIGINT') {
 					process.exit(130);
@@ -24,17 +34,21 @@ export async function readLine(): Promise<string> {
 				}
 
 				if (inputKey === backspaceKey) {
-					text = text.slice(0, -1);
+					text = removeLastChar(text);
 				} else if (!inputKey.startsWith(escapeKey)) {
 					text += inputKey;
 				}
 
-				rewriteLine(text);
+				redraw(previousText);
 			};
 
+			process.stdout.on('resize', onResize);
 			process.stdin.on('data', onData);
 		});
 	} finally {
+		if (onResize) {
+			process.stdout.off('resize', onResize);
+		}
 		if (onData) {
 			process.stdin.off('data', onData);
 		}
