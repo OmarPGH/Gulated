@@ -4,3 +4,4 @@ export * from './write.ts';
 export * from './charWidth.ts';
 export * from './rowsAbove.ts';
 export * from './removeLastChar.ts';
+export * from './splitKeys.ts';
