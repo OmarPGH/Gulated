@@ -1,5 +1,5 @@
 import { signals, enterKeys, backspaceKey, escapeKey } from '../constants.ts';
-import { write, rewriteLine, getColumns, removeLastChar } from './index.ts';
+import { write, rewriteLine, getColumns, removeLastChar, splitKeys } from './index.ts';
 
 export async function readLine(): Promise<string> {
 	process.stdin.setRawMode(true);
@@ -19,24 +19,30 @@ export async function readLine(): Promise<string> {
 		return await new Promise<string>((resolve) => {
 			onResize = () => redraw(text);
 
-			onData = (key: Buffer) => {
-				const inputKey = key.toString();
+			onData = (data: Buffer) => {
 				const previousText = text;
 
-				if (signals[inputKey] === 'SIGINT') {
-					process.exit(130);
-				}
+				for (const inputKey of splitKeys(data.toString())) {
+					if (signals[inputKey] === 'SIGINT') {
+						process.exit(130);
+					}
 
-				if (enterKeys.includes(inputKey)) {
-					write('\n');
-					resolve(text);
-					return;
-				}
+					if (inputKey === escapeKey) {
+						break;
+					}
 
-				if (inputKey === backspaceKey) {
-					text = removeLastChar(text);
-				} else if (!inputKey.startsWith(escapeKey)) {
-					text += inputKey;
+					if (enterKeys.includes(inputKey)) {
+						redraw(previousText);
+						write('\n');
+						resolve(text);
+						return;
+					}
+
+					if (inputKey === backspaceKey) {
+						text = removeLastChar(text);
+					} else {
+						text += inputKey;
+					}
 				}
 
 				redraw(previousText);
