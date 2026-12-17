@@ -6,3 +6,4 @@ export * from './rowsAbove.ts';
 export * from './removeLastChar.ts';
 export * from './splitKeys.ts';
 export * from './listenToStdin.ts';
+export * from './applyKeys.ts';

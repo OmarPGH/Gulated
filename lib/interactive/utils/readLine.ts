@@ -1,5 +1,4 @@
-import { signals, enterKeys, backspaceKey, escapeKey } from '../constants.ts';
-import { write, rewriteLine, getColumns, removeLastChar, splitKeys, listenToStdin } from './index.ts';
+import { write, rewriteLine, getColumns, applyKeys, listenToStdin } from './index.ts';
 
 export async function readLine(): Promise<string> {
 	let text = '';
@@ -15,32 +14,20 @@ export async function readLine(): Promise<string> {
 
 	try {
 		return await listenToStdin<string>((chunk, finish) => {
-			const previousText = text;
+			const result = applyKeys(text, chunk);
 
-			for (const inputKey of splitKeys(chunk)) {
-				if (signals[inputKey] === 'SIGINT') {
-					process.exit(130);
-				}
-
-				if (inputKey === escapeKey) {
-					break;
-				}
-
-				if (enterKeys.includes(inputKey)) {
-					redraw(previousText);
-					write('\n');
-					finish(text);
-					return;
-				}
-
-				if (inputKey === backspaceKey) {
-					text = removeLastChar(text);
-				} else {
-					text += inputKey;
-				}
+			if (result.cancelled) {
+				process.exit(130);
 			}
 
+			const previousText = text;
+			text = result.text;
 			redraw(previousText);
+
+			if (result.done) {
+				write('\n');
+				finish(text);
+			}
 		});
 	} finally {
 		process.stdout.off('resize', onResize);
