@@ -1,16 +1,16 @@
-import { signals, enterKeys, backspaceKey, escapeKey } from '../constants.ts';
+import { signals, enterKeys, backspaceKey, escapeKey, inputStatus } from '../constants.ts';
 import { splitKeys } from './splitKeys.ts';
 import { removeLastChar } from './removeLastChar.ts';
 
 type ApplyKeysResult = {
 	text: string,
-	status: 'typing' | 'done' | 'cancelled',
+	status?: (typeof inputStatus)[keyof typeof inputStatus],
 };
 
 export function applyKeys(text: string, chunk: string): ApplyKeysResult {
 	for (const inputKey of splitKeys(chunk)) {
 		if (signals[inputKey] === 'SIGINT') {
-			return { text, status: 'cancelled' };
+			return { text, status: inputStatus.cancelled };
 		}
 
 		if (inputKey === escapeKey) {
@@ -18,7 +18,7 @@ export function applyKeys(text: string, chunk: string): ApplyKeysResult {
 		}
 
 		if (enterKeys.includes(inputKey)) {
-			return { text, status: 'done' };
+			return { text, status: inputStatus.done };
 		}
 
 		if (inputKey === backspaceKey) {
@@ -28,5 +28,5 @@ export function applyKeys(text: string, chunk: string): ApplyKeysResult {
 		}
 	}
 
-	return { text, status: 'typing' };
+	return { text };
 }

@@ -1,3 +1,4 @@
+import { inputStatus } from '../constants.ts';
 import { write, rewriteLine, getColumns, applyKeys, listenToStdin } from './index.ts';
 
 export async function readLine(): Promise<string> {
@@ -16,7 +17,7 @@ export async function readLine(): Promise<string> {
 		return await listenToStdin<string>((chunk, finish) => {
 			const result = applyKeys(text, chunk);
 
-			if (result.status === 'cancelled') {
+			if (result.status === inputStatus.cancelled) {
 				process.exit(130);
 			}
 
@@ -24,7 +25,7 @@ export async function readLine(): Promise<string> {
 			text = result.text;
 			redraw(previousText);
 
-			if (result.status === 'done') {
+			if (result.status === inputStatus.done) {
 				write('\n');
 				finish(text);
 			}
