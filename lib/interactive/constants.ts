@@ -7,7 +7,7 @@ export const booleanKeys: Record<string, boolean> = {
 	f: false,
 };
 
-export const signals = {
+export const signals: Record<string, string> = {
 	'\u0003': 'SIGINT',
 }
 
