@@ -1,12 +1,7 @@
 import { signals, enterKeys, backspaceKey, escapeKey } from '../constants.ts';
-import { write, rewriteLine, getColumns, removeLastChar, splitKeys } from './index.ts';
+import { write, rewriteLine, getColumns, removeLastChar, splitKeys, listenToStdin } from './index.ts';
 
 export async function readLine(): Promise<string> {
-	process.stdin.setRawMode(true);
-	process.stdin.resume();
-
-	let onData: ((key: Buffer) => void) | undefined;
-	let onResize: (() => void) | undefined;
 	let text = '';
 	let drawnColumns = getColumns();
 
@@ -15,50 +10,39 @@ export async function readLine(): Promise<string> {
 		drawnColumns = getColumns();
 	};
 
+	const onResize = () => redraw(text);
+	process.stdout.on('resize', onResize);
+
 	try {
-		return await new Promise<string>((resolve) => {
-			onResize = () => redraw(text);
+		return await listenToStdin<string>((chunk, finish) => {
+			const previousText = text;
 
-			onData = (data: Buffer) => {
-				const previousText = text;
-
-				for (const inputKey of splitKeys(data.toString())) {
-					if (signals[inputKey] === 'SIGINT') {
-						process.exit(130);
-					}
-
-					if (inputKey === escapeKey) {
-						break;
-					}
-
-					if (enterKeys.includes(inputKey)) {
-						redraw(previousText);
-						write('\n');
-						resolve(text);
-						return;
-					}
-
-					if (inputKey === backspaceKey) {
-						text = removeLastChar(text);
-					} else {
-						text += inputKey;
-					}
+			for (const inputKey of splitKeys(chunk)) {
+				if (signals[inputKey] === 'SIGINT') {
+					process.exit(130);
 				}
 
-				redraw(previousText);
-			};
+				if (inputKey === escapeKey) {
+					break;
+				}
 
-			process.stdout.on('resize', onResize);
-			process.stdin.on('data', onData);
+				if (enterKeys.includes(inputKey)) {
+					redraw(previousText);
+					write('\n');
+					finish(text);
+					return;
+				}
+
+				if (inputKey === backspaceKey) {
+					text = removeLastChar(text);
+				} else {
+					text += inputKey;
+				}
+			}
+
+			redraw(previousText);
 		});
 	} finally {
-		if (onResize) {
-			process.stdout.off('resize', onResize);
-		}
-		if (onData) {
-			process.stdin.off('data', onData);
-		}
-		process.stdin.setRawMode(false);
-		process.stdin.pause();
+		process.stdout.off('resize', onResize);
 	}
 }
