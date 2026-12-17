@@ -1,7 +1,7 @@
 import { signals, escapeKey } from '../../constants/index.ts';
 import { splitKeys, listenToStdin } from '../index.ts';
 
-export function readSingleKey<T>(getAnswer: (key: string) => T | undefined): Promise<T> {
+export function readChoice<T>(getAnswer: (key: string) => T | undefined): Promise<T> {
 	return listenToStdin<T>((chunk, finish) => {
 		for (const inputKey of splitKeys(chunk)) {
 			if (signals[inputKey] === 'SIGINT') {
