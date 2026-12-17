@@ -1,6 +1,6 @@
 import { addFlag, getFlags } from './flags/index.ts';
 import type { Options, DataType } from './flags/types.ts';
-import { fillMissing } from './interactive/index.ts';
+import { askMissingFlags } from './interactive/index.ts';
 import type { Settings } from './types.ts';
 
 export const input = {
@@ -17,7 +17,7 @@ export const input = {
 	async get(argv?: string[]) {
 		let flags = getFlags(this.options, argv);
 		const settings = this.settings;
-		if (settings.askMissing) await fillMissing(this.options, flags);
+		if (settings.askMissing) await askMissingFlags(this.options, flags);
 		return flags;
 	},
 };

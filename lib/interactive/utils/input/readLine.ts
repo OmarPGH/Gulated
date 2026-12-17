@@ -1,12 +1,12 @@
 import { inputStatus } from '../../constants/index.ts';
-import { write, rewriteLine, getColumns, applyKeys, listenToStdin } from '../index.ts';
+import { write, redrawText, getColumns, applyKeys, listenToStdin } from '../index.ts';
 
 export async function readLine(): Promise<string> {
 	let text = '';
 	let drawnColumns = getColumns();
 
 	const redraw = (previousText: string) => {
-		rewriteLine(previousText, text, drawnColumns);
+		redrawText(previousText, text, drawnColumns);
 		drawnColumns = getColumns();
 	};
 

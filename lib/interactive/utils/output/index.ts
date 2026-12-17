@@ -1,2 +1,2 @@
 export * from './write.ts';
-export * from './rowsAbove.ts';
+export * from './countRowsAbove.ts';

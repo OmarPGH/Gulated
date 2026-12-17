@@ -1,4 +1,4 @@
-import { flagsTypes as FTs, dataTypes as DTs, flagSeparator, combinedShortFlagPattern } from '../constants.ts';
+import { flagsTypes as FTs, dataTypes, flagSeparator, combinedShortFlagPattern } from '../constants.ts';
 import { parseValue } from './parseValue.ts';
 import type { Option, Options, Args } from '../types.ts';
 
@@ -36,7 +36,7 @@ export function parseFlags(option: string) {
 export function canBeFlagValue(token: string | undefined, option: Option) {
 	return token !== undefined && (
 		!typeofFlag(token) ||
-		(option.dataType === DTs.number && parseValue(token, DTs.number).type === DTs.number)
+		(option.dataType === dataTypes.number && parseValue(token, dataTypes.number).type === dataTypes.number)
 	);
 }
 

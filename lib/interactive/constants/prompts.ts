@@ -1,6 +1,6 @@
 export { dataTypes } from '../../constants.ts';
 
-export const booleanKeys: Record<string, boolean> = {
+export const booleanAnswers: Record<string, boolean> = {
 	y: true,
 	t: true,
 	n: false,

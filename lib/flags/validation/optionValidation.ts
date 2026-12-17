@@ -1,5 +1,5 @@
 import { findOption, getOptionName } from '../utils/index.ts';
-import { dataTypes as DTs, shortFlagPattern, longFlagPattern } from '../constants.ts';
+import { dataTypes, shortFlagPattern, longFlagPattern } from '../constants.ts';
 import type { Options, ParsedFlags } from '../types.ts';
 
 export function validateOption({ flags, longFlags, shortFlags }: ParsedFlags, options: Options) {
@@ -15,7 +15,7 @@ export function validateOption({ flags, longFlags, shortFlags }: ParsedFlags, op
 }
 
 export function validateDataType(dataType: string, defaultVal?: unknown) {
-	const allowed = Object.values(DTs);
+	const allowed = Object.values(dataTypes);
 	if (!allowed.includes(dataType)) throw new Error(`Invalid data type: '${dataType}'. Use one of: ${allowed.join(', ')}`);
 	if (defaultVal !== undefined && typeof defaultVal !== dataType) throw new Error(`The default value must be a ${dataType}, but it is a ${typeof defaultVal}`);
 }

@@ -1,6 +1,6 @@
 import { parseValue, parseFlags, getOptionName, splitCombinedFlags, applyDefaults, canBeFlagValue } from './utils/index.ts';
 import { validateOption, validateDataType, validateFlag, validateValueType } from './validation/index.ts';
-import { dataTypes as DTs } from './constants.ts';
+import { dataTypes } from './constants.ts';
 import type { Options, Args, DataType } from './types.ts';
 
 export function addFlag(options: Options, option: string, dataType: DataType, defaultVal?: unknown) {
@@ -30,7 +30,7 @@ export function getFlags(options: Options, argv = process.argv.slice(2)) {
 
 		if (Object.hasOwn(args, name)) throw new Error(`'${name}' was inputted more than once`);
 
-		if (option.dataType === DTs.boolean) {
+		if (option.dataType === dataTypes.boolean) {
 			args[name] = true;
 			i++;
 			continue;
