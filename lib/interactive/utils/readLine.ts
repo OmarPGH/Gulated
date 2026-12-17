@@ -1,4 +1,4 @@
-import { inputStatus } from '../constants.ts';
+import { inputStatus } from '../constants/index.ts';
 import { write, rewriteLine, getColumns, applyKeys, listenToStdin } from './index.ts';
 
 export async function readLine(): Promise<string> {

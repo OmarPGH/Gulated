@@ -1,4 +1,4 @@
-import { dataTypes as DTs } from '../constants.ts';
+import { dataTypes as DTs } from '../constants/index.ts';
 import { booleanPrompt } from './booleanPrompt.ts';
 import { stringPrompt } from './stringPrompt.ts';
 import type { PromptsMenu } from '../types.ts';

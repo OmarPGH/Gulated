@@ -1,4 +1,4 @@
-import { signals, escapeKey } from '../constants.ts';
+import { signals, escapeKey } from '../constants/index.ts';
 import { splitKeys, listenToStdin } from './index.ts';
 
 export function readSingleKey<T>(getAnswer: (key: string) => T | undefined): Promise<T> {

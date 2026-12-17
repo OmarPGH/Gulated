@@ -1,4 +1,4 @@
-import { signals, enterKeys, backspaceKey, escapeKey, inputStatus } from '../constants.ts';
+import { signals, enterKeys, backspaceKey, escapeKey, inputStatus } from '../constants/index.ts';
 import { splitKeys } from './splitKeys.ts';
 import { removeLastChar } from './removeLastChar.ts';
 
