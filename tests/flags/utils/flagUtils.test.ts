@@ -1,6 +1,6 @@
 import { describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
-import { flagsTypes as FTs, dataTypes as DTs, flagSeparator, combinedShortFlagPattern } from '../constants.ts';
+import { flagsTypes as FTs, dataTypes, flagSeparator, combinedShortFlagPattern } from '../constants.ts';
 import { typeofFlag, splitCombinedFlags, parseFlags, canBeFlagValue, applyDefaults } from './index.ts';
 
 describe('flagUtils', () => {

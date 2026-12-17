@@ -1,13 +1,8 @@
-import { readSingleKey, writeLine } from '../utils/index.ts';
-import { booleanKeys, booleanQuestion } from '../constants.ts';
+import { readChoice, writeLine } from '../utils/index.ts';
+import { booleanAnswers, booleanQuestion } from '../constants/index.ts';
 
-export async function booleanPrompt(name: string): Promise<boolean> {
+export function booleanPrompt(name: string): Promise<boolean> {
 	writeLine(booleanQuestion(name));
 
-	while (true) {
-		const key = await readSingleKey();
-		if (typeof booleanKeys[key] === 'boolean') {
-			return booleanKeys[key];
-		}
-	}
+	return readChoice((key) => booleanAnswers[key]);
 }

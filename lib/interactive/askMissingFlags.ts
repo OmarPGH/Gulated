@@ -1,9 +1,9 @@
-import { promptsMenu } from './prompts/promptMenu.ts';
+import { promptsByType } from './prompts/promptsByType.ts';
 import type { Options, Flags } from './types.ts';
 
-export async function fillMissing(options: Options, flags: Flags) {
+export async function askMissingFlags(options: Options, flags: Flags) {
 	for (const [name, { dataType }] of Object.entries(options)) {
-		const ask = promptsMenu[dataType];
+		const ask = promptsByType[dataType];
 		if (ask && flags[name] === undefined) {
 			flags[name] = await ask(name);
 		}

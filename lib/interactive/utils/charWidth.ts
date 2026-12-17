@@ -1,4 +1,4 @@
-import { wideCharPattern, zeroWidthCharPattern } from '../constants.ts';
+import { wideCharPattern, zeroWidthCharPattern } from '../constants/index.ts';
 
 const segmenter = new Intl.Segmenter();
 

@@ -1,13 +1,13 @@
 import { afterEach, describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { mockTerminal } from '../fakeScreen.ts';
-import { rewriteLine, writeLine, removeLastChar } from './index.ts';
+import { redrawText, writeLine, removeLastChar } from './index.ts';
 
 const columns = 20;
 let terminal = mockTerminal(columns);
 
 function redraw(previousText: string, text: string) {
-	rewriteLine(previousText, text, columns);
+	redrawText(previousText, text, columns);
 }
 
 function typeText(text: string) {
@@ -22,7 +22,7 @@ function typeText(text: string) {
 	return previousText;
 }
 
-describe('rewriteLine', () => {
+describe('redrawText', () => {
 	afterEach(() => {
 		terminal.restore();
 	});
@@ -167,7 +167,7 @@ describe('rewriteLine', () => {
 			const text = typeText('a'.repeat(25));
 			terminal.resize(30);
 			redraw(text, text);
-			rewriteLine(text, text + 'b', 30);
+			redrawText(text, text + 'b', 30);
 			assert.deepEqual(screen.lines(), ['a'.repeat(25) + 'b']);
 		});
 	});
