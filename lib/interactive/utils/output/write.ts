@@ -1,4 +1,4 @@
-import { carriageReturn, clearBelowCode, moveUpCode, defaultColumns } from '../constants/index.ts';
+import { carriageReturn, clearBelowCode, moveUpCode, defaultColumns } from '../../constants/index.ts';
 import { rowsAbove } from './rowsAbove.ts';
 
 export function write(text: string) {

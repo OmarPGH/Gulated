@@ -1,4 +1,4 @@
-import { charWidth, splitChars } from './charWidth.ts';
+import { charWidth, splitChars } from '../charWidth.ts';
 
 export function rowsAbove(text: string, columns: number): number {
 	let row = 0;
