@@ -1,14 +1,23 @@
-import { signals } from '../constants.ts';
-import { listenToStdin } from './listenToStdin.ts';
+import { signals, escapeKey } from '../constants.ts';
+import { splitKeys, listenToStdin } from './index.ts';
 
-export function readSingleKey(): Promise<string> {
-	return listenToStdin<string>((chunk, finish) => {
-		const inputKey = chunk.toLowerCase();
+export function readSingleKey<T>(getAnswer: (key: string) => T | undefined): Promise<T> {
+	return listenToStdin<T>((chunk, finish) => {
+		for (const inputKey of splitKeys(chunk)) {
+			if (signals[inputKey] === 'SIGINT') {
+				process.exit(130);
+			}
 
-		if (signals[inputKey] === 'SIGINT') {
-			process.exit(130);
+			if (inputKey === escapeKey) {
+				break;
+			}
+
+			const answer = getAnswer(inputKey.toLowerCase());
+
+			if (answer !== undefined) {
+				finish(answer);
+				return;
+			}
 		}
-
-		finish(inputKey);
 	});
 }
