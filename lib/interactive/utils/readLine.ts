@@ -16,7 +16,7 @@ export async function readLine(): Promise<string> {
 		return await listenToStdin<string>((chunk, finish) => {
 			const result = applyKeys(text, chunk);
 
-			if (result.cancelled) {
+			if (result.status === 'cancelled') {
 				process.exit(130);
 			}
 
@@ -24,7 +24,7 @@ export async function readLine(): Promise<string> {
 			text = result.text;
 			redraw(previousText);
 
-			if (result.done) {
+			if (result.status === 'done') {
 				write('\n');
 				finish(text);
 			}
