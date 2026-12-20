@@ -25,7 +25,7 @@ What makes it special:
 * **Two tools in one:** flags and interactive questions work together.
 * **Simple:** easy to learn and easy to use.
 * **Fast:** built to run on Bun.
-* **Made from scratch:** no external libraries, and no imports from Bun or Node.js modules. All the code is written by hand, by me and every contributor.
+* **Made from scratch:** zero external runtime dependencies, and no built-in Node.js or Bun modules that replace core CLI/prompting logic (for example, `readline`). Test and dev utilities like `bun:test` are still used normally. All library code is written by hand, by me and every contributor.
 
 The goal is to publish Gulated on npm, see people use it in their projects and help build it, and make it the fastest and easiest library of its kind.
 
