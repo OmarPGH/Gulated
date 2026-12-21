@@ -1,23 +1,31 @@
 import { addFlag, getFlags } from './flags/index.ts';
 import type { Options, DataType } from './flags/types.ts';
 import { askMissingFlags } from './interactive/index.ts';
-import type { Settings } from './types.ts';
+import type { Settings, Messages } from './types.ts';
 
 export const input = {
 	options: {} as Options,
-	settings: {} as Settings,
-	addSettings(settings: Settings = {}) {
-		this.settings = settings;
-		return this;
-	},
 	add(option: string, dataType: DataType, defaultVal?: unknown) {
 		addFlag(this.options, option, dataType, defaultVal);
+		return this;
+	},
+	settings: {} as Settings,
+	addSettings(settings: Settings = {}) {
+		this.settings = { ...this.settings, ...settings };
+		return this;
+	},
+	askMissingMessagesList: {},
+	askMissingMessages(messages: Messages) {
+		this.askMissingMessagesList = { ...this.askMissingMessagesList, ...messages };
 		return this;
 	},
 	async get(argv?: string[]) {
 		let flags = getFlags(this.options, argv);
 		const settings = this.settings;
-		if (settings.askMissing) await askMissingFlags(this.options, flags);
+		Object.keys(this.askMissingMessagesList).forEach((message) => {
+			if (!this.options[message]) throw new Error(`Option ${message} does not exist`);
+		});
+		if (settings.askMissing) await askMissingFlags(this.options, flags, this.askMissingMessagesList);
 		return flags;
 	},
 };
