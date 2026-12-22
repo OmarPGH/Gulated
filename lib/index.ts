@@ -25,7 +25,9 @@ export const input = {
 		Object.keys(this.askMissingMessagesList).forEach((message) => {
 			if (!this.options[message]) throw new Error(`Option ${message} does not exist`);
 		});
-		if (settings.askMissing) await askMissingFlags(this.options, flags, this.askMissingMessagesList);
+		if (settings.askMissing === true || (Array.isArray(settings.askMissing) && settings.askMissing.length > 0)) {
+			await askMissingFlags(this.options, flags, this.askMissingMessagesList, settings.askMissing);
+		}
 		return flags;
 	},
 };

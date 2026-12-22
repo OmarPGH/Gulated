@@ -13,5 +13,5 @@ export type Options = Record<string, Option>;
 export type Messages = Record<string, string>;
 
 export type Settings = {
-	askMissing?: boolean,
+	askMissing?: boolean | string[],
 };

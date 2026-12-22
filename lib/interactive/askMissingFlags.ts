@@ -1,8 +1,9 @@
 import { promptsByType } from './prompts/promptsByType.ts';
 import type { Options, Flags, Messages } from './types.ts';
 
-export async function askMissingFlags(options: Options, flags: Flags, messages: Messages) {
+export async function askMissingFlags(options: Options, flags: Flags, messages: Messages, askMissing: boolean | string[]) {
 	for (const [name, { dataType }] of Object.entries(options)) {
+		if (Array.isArray(askMissing) && !askMissing.includes(name)) continue;
 		const ask = promptsByType[dataType];
 		if (ask && flags[name] === undefined) {
 			flags[name] = await ask(name, messages[name] ?? '');

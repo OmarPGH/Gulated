@@ -1,7 +1,7 @@
 import { input } from './lib/index.ts';
 
 input
-	.addSettings({ askMissing: true })
+	.addSettings({ askMissing: ['path'] })
 	.askMissingMessages({
 		saveFile: 'Do you want to save the file?',
 		depth: 'Please specify the depth:',
