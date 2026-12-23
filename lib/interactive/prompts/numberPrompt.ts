@@ -1,14 +1,13 @@
 import { readLine, writeLine, parseValue } from '../utils/index.ts';
 import { dataTypes, numberQuestion } from '../constants/index.ts';
 
-export async function numberPrompt(name: string, message: string): Promise<number> {
+export async function numberPrompt(name: string, message: string) {
     writeLine(message || numberQuestion(name));
     const input = await readLine();
     const result = parseValue(input, dataTypes.number);
 
-    if (result.type !== dataTypes.number) {
-        throw new Error(`Invalid number value for ${name}`);
-    }
+    if (!result.type) return;
+    if (result.type !== dataTypes.number) throw new Error(`Invalid number value for ${name}`);
 
-    return result.parsed as number;
+    return result.parsed;
 }

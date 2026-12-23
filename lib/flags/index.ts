@@ -1,4 +1,4 @@
-import { parseValue, parseFlags, getOptionName, splitCombinedFlags, applyDefaults, canBeFlagValue } from './utils/index.ts';
+import { parseValue, parseFlags, getOptionName, splitCombinedFlags, canBeFlagValue } from './utils/index.ts';
 import { validateOption, validateDataType, validateFlag, validateValueType } from './validation/index.ts';
 import { dataTypes } from './constants.ts';
 import type { Options, Args, DataType } from './types.ts';
@@ -49,6 +49,5 @@ export function getFlags(options: Options, argv = process.argv.slice(2)) {
 		i += 2;
 	}
 
-	applyDefaults(args, options);
 	return args;
 }

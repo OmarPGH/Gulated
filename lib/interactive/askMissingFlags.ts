@@ -6,7 +6,10 @@ export async function askMissingFlags(options: Options, flags: Flags, messages: 
 		if (Array.isArray(askMissing) && !askMissing.includes(name)) continue;
 		const ask = promptsByType[dataType];
 		if (ask && flags[name] === undefined) {
-			flags[name] = await ask(name, messages[name] ?? '');
+			const result = await ask(name, messages[name] ?? '');
+			if (result !== undefined) {
+				flags[name] = result;
+			}
 		}
 	}
 }

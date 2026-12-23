@@ -2,6 +2,7 @@ import { addFlag, getFlags } from './flags/index.ts';
 import type { Options, DataType } from './flags/types.ts';
 import { askMissingFlags } from './interactive/index.ts';
 import type { Settings, Messages } from './types.ts';
+import { applyDefaults } from './utils/index.ts';
 
 export const input = {
 	options: {} as Options,
@@ -28,6 +29,7 @@ export const input = {
 		if (settings.askMissing === true || (Array.isArray(settings.askMissing) && settings.askMissing.length > 0)) {
 			await askMissingFlags(this.options, flags, this.askMissingMessagesList, settings.askMissing);
 		}
+		applyDefaults(flags, this.options);
 		return flags;
 	},
 };

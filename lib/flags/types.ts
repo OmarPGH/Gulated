@@ -1,6 +1,4 @@
-export type { DataType, Options, Option } from '../types.ts';
-
-export type Args = Record<string, unknown>;
+export type { DataType, Options, Option, Args } from '../types.ts';
 
 export type ParsedFlags = {
 	flags: string[],

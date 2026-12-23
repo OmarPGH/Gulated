@@ -9,7 +9,7 @@ input
 	})
 	.add('-s, -f, --save-file, --save', 'boolean')
 	.add('-l, --lock', 'boolean')
-	.add('-d,--depth', 'number')
+	.add('-d,--depth', 'number', 6)
 	.add('-p, --path', 'string')
 	.add('-o, --output', 'string');
 
