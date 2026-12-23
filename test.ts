@@ -1,7 +1,7 @@
 import { input } from './lib/index.ts';
 
 input
-	.addSettings({ askMissing: ['path'] })
+	.addSettings({ askMissing: ['path', 'depth'] })
 	.askMissingMessages({
 		saveFile: 'Do you want to save the file?',
 		depth: 'Please specify the depth:',
@@ -9,7 +9,7 @@ input
 	})
 	.add('-s, -f, --save-file, --save', 'boolean')
 	.add('-l, --lock', 'boolean')
-	.add('-d,--depth', 'number', 5)
+	.add('-d,--depth', 'number')
 	.add('-p, --path', 'string')
 	.add('-o, --output', 'string');
 

@@ -1,5 +1,5 @@
 import { flagsTypes as FTs, dataTypes, flagSeparator, combinedShortFlagPattern } from '../constants.ts';
-import { parseValue } from './parseValue.ts';
+import { parseValue } from './index.ts';
 import type { Option, Options, Args } from '../types.ts';
 
 export function typeofFlag(flag: string) {
