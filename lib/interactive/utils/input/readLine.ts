@@ -1,15 +1,17 @@
 import { inputStatus } from '../../constants/index.ts';
 import { write, redrawText, getColumns, applyKeys, listenToStdin } from '../index.ts';
 
-export async function readLine(): Promise<string> {
-	let text = '';
+export async function readLine(defaultVal: unknown): Promise<string> {
 	let drawnColumns = getColumns();
-
+	
 	const redraw = (previousText: string) => {
 		redrawText(previousText, text, drawnColumns);
 		drawnColumns = getColumns();
 	};
 
+	let text = defaultVal ? String(defaultVal) : '';
+	redraw(text);
+	
 	const onResize = () => redraw(text);
 	process.stdout.on('resize', onResize);
 

@@ -29,7 +29,6 @@ export const input = {
 		if (settings.askMissing === true || (Array.isArray(settings.askMissing) && settings.askMissing.length > 0)) {
 			await askMissingFlags(this.options, flags, this.askMissingMessagesList, settings.askMissing);
 		}
-		applyDefaults(flags, this.options);
 		return flags;
 	},
 };
