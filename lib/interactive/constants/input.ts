@@ -8,5 +8,8 @@ export const inputStatus = {
 } as const;
 
 export const enterKeys = ['\r', '\n'];
-export const backspaceKey = '\x7f';
+export const backspaceKeys = ['\x7f', '\b'];
+export const clearLineKey = '\x15';
+export const tabKey = '\t';
+export const controlCharPattern = /^\p{Cc}$/u;
 export const escapeKey = '\x1b';

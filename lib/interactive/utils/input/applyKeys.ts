@@ -1,4 +1,4 @@
-import { signals, enterKeys, backspaceKey, escapeKey, inputStatus } from '../../constants/index.ts';
+import { signals, enterKeys, backspaceKeys, clearLineKey, tabKey, controlCharPattern, escapeKey, inputStatus } from '../../constants/index.ts';
 import { splitKeys } from './splitKeys.ts';
 import { removeLastChar } from './removeLastChar.ts';
 
@@ -21,9 +21,11 @@ export function applyKeys(text: string, chunk: string): ApplyKeysResult {
 			return { text, status: inputStatus.done };
 		}
 
-		if (inputKey === backspaceKey) {
+		if (backspaceKeys.includes(inputKey)) {
 			text = removeLastChar(text);
-		} else {
+		} else if (inputKey === clearLineKey) {
+			text = '';
+		} else if (inputKey === tabKey || !controlCharPattern.test(inputKey)) {
 			text += inputKey;
 		}
 	}
