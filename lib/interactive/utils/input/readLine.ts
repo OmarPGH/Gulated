@@ -9,7 +9,7 @@ export async function readLine(defaultVal: unknown): Promise<string> {
 		drawnColumns = getColumns();
 	};
 
-	let text = defaultVal ? String(defaultVal) : '';
+	let text = String(defaultVal ?? '');
 	redraw(text);
 	
 	const onResize = () => redraw(text);
