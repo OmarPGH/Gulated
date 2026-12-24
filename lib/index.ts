@@ -2,7 +2,6 @@ import { addFlag, getFlags } from './flags/index.ts';
 import type { Options, DataType } from './flags/types.ts';
 import { askMissingFlags } from './interactive/index.ts';
 import type { Settings, Messages } from './types.ts';
-import { applyDefaults } from './utils/index.ts';
 
 export const input = {
 	options: {} as Options,
