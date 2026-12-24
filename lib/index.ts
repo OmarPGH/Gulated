@@ -22,8 +22,9 @@ export const input = {
 	async get(argv?: string[]) {
 		let flags = getFlags(this.options, argv);
 		const settings = this.settings;
-		Object.keys(this.askMissingMessagesList).forEach((message) => {
-			if (!this.options[message]) throw new Error(`Option ${message} does not exist`);
+		const askNames = Array.isArray(settings.askMissing) ? settings.askMissing : [];
+		[...Object.keys(this.askMissingMessagesList), ...askNames].forEach((name) => {
+			if (!this.options[name]) throw new Error(`Option ${name} does not exist`);
 		});
 		if (settings.askMissing === true || (Array.isArray(settings.askMissing) && settings.askMissing.length > 0)) {
 			await askMissingFlags(this.options, flags, this.askMissingMessagesList, settings.askMissing);
