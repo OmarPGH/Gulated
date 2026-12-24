@@ -1,9 +1,9 @@
 import { inputStatus } from '../../constants/index.ts';
-import { write, redrawText, getColumns, applyKeys, listenToStdin } from '../index.ts';
+import { write, toScreenText, redrawText, getColumns, applyKeys, listenToStdin } from '../index.ts';
 
 export async function readLine(defaultVal: unknown): Promise<string> {
 	let text = String(defaultVal ?? '');
-	write(text);
+	write(toScreenText(text));
 	
 	let drawnColumns = getColumns();
 	const redraw = (previousText: string) => {
