@@ -1,4 +1,6 @@
-import { input } from './lib/index.ts';
+import { Input } from './lib/index.ts';
+
+const input = new Input();
 
 input
 	.addSettings({ askMissing: ['path', 'depth', 'saveFile'] })
