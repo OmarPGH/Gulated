@@ -63,4 +63,16 @@ describe('applyKeys', () => {
 
 		assert.deepEqual(result, { text: 'ab', status: inputStatus.cancelled });
 	});
+
+	it('Clears the whole line on Ctrl+U', () => {
+		const result = applyKeys('abc', '\x15');
+
+		assert.deepEqual(result, { text: '' });
+	});
+
+	it('Clears the last character on Ctrl+H', () => {
+		const result = applyKeys('abc', '\b');
+
+		assert.deepEqual(result, { text: 'ab' });
+	});
 });
