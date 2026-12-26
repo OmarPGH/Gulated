@@ -69,4 +69,10 @@ describe('applyKeys', () => {
 
 		assert.deepEqual(result, { text: '' });
 	});
+
+	it('Clears the last character on Ctrl+H', () => {
+		const result = applyKeys('abc', '\b');
+
+		assert.deepEqual(result, { text: 'ab' });
+	});
 });
