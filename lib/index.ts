@@ -3,29 +3,36 @@ import type { Options, DataType } from './flags/types.ts';
 import { askMissingFlags } from './interactive/index.ts';
 import type { Settings, Messages } from './types.ts';
 
-export const input = {
-	options: {} as Options,
+export class Input {
+	options: Options = {};
+	settings: Settings = {};
+	askMissingMessagesList: Messages = {};
+
 	add(option: string, dataType: DataType, defaultVal?: unknown) {
 		addFlag(this.options, option, dataType, defaultVal);
 		return this;
-	},
-	settings: {} as Settings,
+	}
+
 	addSettings(settings: Settings = {}) {
 		this.settings = { ...this.settings, ...settings };
 		return this;
-	},
-	askMissingMessagesList: {},
+	}
+
 	askMissingMessages(messages: Messages) {
 		this.askMissingMessagesList = { ...this.askMissingMessagesList, ...messages };
 		return this;
-	},
+	}
+
 	async get(argv?: string[]) {
-		let flags = getFlags(this.options, argv);
+		const flags = getFlags(this.options, argv);
 		const settings = this.settings;
-		Object.keys(this.askMissingMessagesList).forEach((message) => {
-			if (!this.options[message]) throw new Error(`Option ${message} does not exist`);
+		const askNames = Array.isArray(settings.askMissing) ? settings.askMissing : [];
+		[...Object.keys(this.askMissingMessagesList), ...askNames].forEach((name) => {
+			if (!this.options[name]) throw new Error(`Option ${name} does not exist`);
 		});
-		if (settings.askMissing) await askMissingFlags(this.options, flags, this.askMissingMessagesList);
+		if (settings.askMissing) {
+			await askMissingFlags(this.options, flags, this.askMissingMessagesList, settings.askMissing);
+		}
 		return flags;
-	},
-};
+	}
+}
