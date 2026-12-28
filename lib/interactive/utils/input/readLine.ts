@@ -3,15 +3,16 @@ import { write, toScreenText, redrawText, getColumns, applyKeys, listenToStdin }
 
 export async function readLine(defaultVal: unknown): Promise<string> {
 	let text = String(defaultVal ?? '');
+	let arrows = '';
 	write(toScreenText(text));
 	
 	let drawnColumns = getColumns();
-	const redraw = (previousText: string) => {
-		redrawText(previousText, text, drawnColumns);
+	const redraw = (previousText: string, previousArrows: string) => {
+		redrawText(previousText + previousArrows, text + arrows, drawnColumns);
 		drawnColumns = getColumns();
 	};
 	
-	const onResize = () => redraw(text);
+	const onResize = () => redraw(text, arrows);
 	process.stdout.on('resize', onResize);
 
 	try {
@@ -23,8 +24,14 @@ export async function readLine(defaultVal: unknown): Promise<string> {
 			}
 
 			const previousText = text;
+			const previousArrows = arrows;
+			
+			if (result.arrowKey) {
+				arrows += result.arrowKey;
+			}
+			
 			text = result.text;
-			redraw(previousText);
+			redraw(previousText, previousArrows);
 
 			if (result.status === inputStatus.done) {
 				write('\n');
