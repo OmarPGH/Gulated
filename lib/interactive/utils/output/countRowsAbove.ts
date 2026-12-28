@@ -1,6 +1,6 @@
 import { charWidth, splitChars } from '../charWidth.ts';
 
-export function countRowsAbove(text: string, columns: number): number {
+export function endPosition(text: string, columns: number) {
 	let row = 0;
 	let col = 0;
 
@@ -15,5 +15,9 @@ export function countRowsAbove(text: string, columns: number): number {
 		col += width;
 	}
 
-	return row;
+	return { row, col };
+}
+
+export function countRowsAbove(text: string, columns: number): number {
+	return endPosition(text, columns).row;
 }

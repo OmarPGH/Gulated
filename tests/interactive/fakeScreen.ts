@@ -1,7 +1,7 @@
 import { spyOn } from 'bun:test';
 import { splitChars, charWidth } from './utils/index.ts';
 
-const controlPattern = /(\x1b\[\d*[AJ]|\r|\n)/;
+const controlPattern = /(\x1b\[\d*[ACJ]|\r|\n)/;
 
 export function createFakeScreen(columns: number) {
 	let rows: string[][] = [[]];
@@ -41,7 +41,11 @@ export function createFakeScreen(columns: number) {
 	function handle(piece: string) {
 		const move = /^\x1b\[(\d*)A$/.exec(piece);
 
-		if (move) {
+		const right = /^\x1b\[(\d+)C$/.exec(piece);
+
+		if (right) {
+			col += Number(right[1]);
+		} else if (move) {
 			row = Math.max(row - Number(move[1] || 1), 0);
 		} else if (piece === '\x1b[J') {
 			clearBelow();
@@ -69,6 +73,9 @@ export function createFakeScreen(columns: number) {
 				lines.pop();
 			}
 			return lines;
+		},
+		get cursorCol() {
+			return col;
 		},
 		get cursorRow() {
 			return row;
