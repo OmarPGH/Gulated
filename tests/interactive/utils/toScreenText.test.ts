@@ -12,4 +12,13 @@ describe('toScreenText', () => {
 
 		assert.equal(result, expectedOutput);
 	});
+
+	it('Leaves a text without tabs as it is', () => {
+		assert.equal(toScreenText('a b 😀 عمر'), 'a b 😀 عمر');
+		assert.equal(toScreenText(''), '');
+	});
+
+	it('Replaces tabs at the edges and in a row', () => {
+		assert.equal(toScreenText('\t\ta\t'), `${' '.repeat(tabWidth * 2)}a${' '.repeat(tabWidth)}`);
+	});
 });

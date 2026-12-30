@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, it } from 'bun:test';
+import { afterEach, beforeEach, describe, it, spyOn } from 'bun:test';
 import assert from 'node:assert/strict';
 import { mockTerminal } from '../fakeScreen.ts';
 import { redrawText, placeCursor, textUpToCursor } from './index.ts';
+import { tabWidth } from '../constants/index.ts';
 
 const columns = 10;
 let terminal = mockTerminal(columns);
@@ -48,6 +49,44 @@ describe('placeCursor', () => {
 		draw('😀😀ab', 2);
 
 		assert.deepEqual(position(), [0, 4]);
+	});
+
+	it('Writes nothing when the cursor is at the end or after it', () => {
+		const spy = spyOn(process.stdout, 'write').mockImplementation(() => true);
+
+		try {
+			placeCursor('abc', 3, columns);
+			placeCursor('abc', 99, columns);
+			placeCursor('', 0, columns);
+
+			assert.equal(spy.mock.calls.length, 0);
+		} finally {
+			spy.mockRestore();
+		}
+	});
+
+	it('Goes back to the start of the text', () => {
+		draw('a'.repeat(25), 0);
+
+		assert.deepEqual(position(), [0, 0]);
+	});
+
+	it('Lands on a wide character that moved down to the next row', () => {
+		draw('a'.repeat(9) + '😀b', 9);
+
+		assert.deepEqual(position(), [1, 0]);
+	});
+
+	it('Stops right before a wide character', () => {
+		draw('a'.repeat(8) + '😀b', 8);
+
+		assert.deepEqual(position(), [0, 8]);
+	});
+
+	it('Counts the spaces of a tab before the cursor', () => {
+		draw('\tab', 1);
+
+		assert.deepEqual(position(), [0, tabWidth]);
 	});
 
 	it('Redraws correctly when the cursor was in the middle', () => {
