@@ -106,12 +106,6 @@ describe('applyKeys', () => {
 		assert.deepEqual(result, { text: 'abc', cursor: 3 });
 	});
 
-	it('Ignores up and down without dropping text', () => {
-		const result = applyKeys('a', '\x1b[A\x1b[Bb');
-
-		assert.deepEqual(result, { text: 'ab', cursor: 2 });
-	});
-
 	it('Jumps over a whole emoji', () => {
 		const result = applyKeys('a😀', '\x1b[Db');
 

@@ -2,7 +2,7 @@ import { signals, enterKeys, backspaceKeys, clearLineKey, tabKey, controlCharPat
 import { splitChars } from '../charWidth.ts';
 import { splitKeys } from './splitKeys.ts';
 import { removeLastChar } from './removeLastChar.ts';
-import { moveCursor } from './moveCursor.ts';
+import { moveCursor } from './index.ts';
 
 type ApplyKeysResult = {
 	text: string,
