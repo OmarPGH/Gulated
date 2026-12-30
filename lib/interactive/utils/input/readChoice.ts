@@ -1,5 +1,5 @@
 import { signals, escapeKey, enterKeys } from '../../constants/index.ts';
-import { splitKeys, listenToStdin, writeLine } from '../index.ts';
+import { splitKeys, listenToStdin } from '../index.ts';
 
 export async function readChoice<T>(getAnswer: (key: string) => T | undefined, defaultVal?: T): Promise<{ answer: T; isDefault?: boolean }> {
 	return await listenToStdin((chunk, finish) => {
