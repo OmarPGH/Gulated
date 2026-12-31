@@ -1,6 +1,7 @@
 import { describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { moveCursor } from './index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 const emojis = ['😀', '🇪🇬', '👨‍👩‍👧', '👍🏽', '❤️', '1️⃣'];
 const arabicLetters = ['مَ', 'دُّ'];
@@ -72,13 +73,13 @@ describe('moveCursor', () => {
 		});
 
 		it('Keeps every character of a mixed text while crossing all of it', () => {
-			const text = 'ab عمَ 12 👨‍👩‍👧!';
+			for (const text of trickyStrings) {
+				const atStart = moveTimes(text, '', 'left', text.length);
+				const atEnd = moveTimes(atStart.before, atStart.after, 'right', text.length);
 
-			const atStart = moveTimes(text, '', 'left', 30);
-			const atEnd = moveTimes(atStart.before, atStart.after, 'right', 30);
-
-			assert.deepEqual(atStart, { before: '', after: text });
-			assert.deepEqual(atEnd, { before: text, after: '' });
+				assert.deepEqual(atStart, { before: '', after: text }, failedOn(text));
+				assert.deepEqual(atEnd, { before: text, after: '' }, failedOn(text));
+			}
 		});
 	});
 

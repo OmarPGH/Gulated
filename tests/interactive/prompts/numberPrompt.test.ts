@@ -4,6 +4,7 @@ import { numberPrompt } from './index.ts';
 import { numberQuestion } from '../constants/index.ts';
 import { mockTerminal } from '../fakeScreen.ts';
 import { mockRawMode, press } from '../fakeKeyboard.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 let terminal: ReturnType<typeof mockTerminal>;
 let rawMode: ReturnType<typeof mockRawMode>;
@@ -40,14 +41,18 @@ describe('numberPrompt', () => {
 		});
 
 		it('Asks the given message and shows the typing under it', async () => {
-			const answer = ask('كام واحد؟');
+			for (const message of trickyStrings) {
+				terminal.restore();
+				terminal = mockTerminal(80);
+				const answer = ask(message);
 
-			press('42');
+				press('42');
 
-			assert.deepEqual(terminal.screen.lines(), ['كام واحد؟', '42']);
+				assert.deepEqual(terminal.screen.lines(), [message, '42'], failedOn(message));
 
-			press('\r');
-			await answer;
+				press('\r');
+				await answer;
+			}
 		});
 	});
 
@@ -95,8 +100,8 @@ describe('numberPrompt', () => {
 
 	describe('Invalid input', () => {
 		it('Throws on text that is not a number', async () => {
-			for (const text of ['abc', '12a', '1,5', '1 2', '--1', '1.2.3', 'NaN', '😀']) {
-				await assert.rejects(answerWith([text, '\r']));
+			for (const text of ['abc', '12a', '1,5', '1 2', '--1', '1.2.3', 'NaN', ...trickyStrings]) {
+				await assert.rejects(answerWith([text, '\r']), failedOn(text));
 			}
 		});
 

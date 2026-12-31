@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, it, spyOn } from 'bun:test';
 import assert from 'node:assert/strict';
 import { listenToStdin } from './index.ts';
 import { mockRawMode, press } from '../fakeKeyboard.ts';
+import { trickyStrings } from '../../trickyStrings.ts';
 
 let rawMode: ReturnType<typeof mockRawMode>;
 let listenersBefore: number;
@@ -45,13 +46,12 @@ describe('listenToStdin', () => {
 			const chunks: string[] = [];
 			const answer = listenUntil('q', chunks);
 
-			press('a');
-			press('😀 عمر');
+			trickyStrings.forEach(press);
 			press('\x1b[A');
 			press('q');
 
 			assert.equal(await answer, 'finished');
-			assert.deepEqual(chunks, ['a', '😀 عمر', '\x1b[A', 'q']);
+			assert.deepEqual(chunks, [...trickyStrings, '\x1b[A', 'q']);
 		});
 	});
 

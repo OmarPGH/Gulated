@@ -2,6 +2,7 @@ import { describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { textUpToCursor } from './index.ts';
 import { tabWidth } from '../constants/index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 const spaces = ' '.repeat(tabWidth);
 
@@ -30,5 +31,15 @@ describe('textUpToCursor', () => {
 
 	it('Includes only the first space of a tab the cursor is on', () => {
 		assert.equal(textUpToCursor('a\tb', 1), 'a ');
+	});
+
+	it('Grows by one whole character for every cursor step', () => {
+		for (const text of trickyStrings) {
+			const chars = Array.from(new Intl.Segmenter().segment(text), ({ segment }) => segment);
+
+			chars.forEach((_, cursor) => {
+				assert.equal(textUpToCursor(text, cursor), chars.slice(0, cursor + 1).join(''), failedOn(text));
+			});
+		}
 	});
 });

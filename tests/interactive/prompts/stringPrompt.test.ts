@@ -4,6 +4,7 @@ import { stringPrompt } from './index.ts';
 import { stringQuestion } from '../constants/index.ts';
 import { mockTerminal } from '../fakeScreen.ts';
 import { mockRawMode, press } from '../fakeKeyboard.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 let terminal: ReturnType<typeof mockTerminal>;
 let rawMode: ReturnType<typeof mockRawMode>;
@@ -40,21 +41,25 @@ describe('stringPrompt', () => {
 		});
 
 		it('Asks the given message and shows the typing under it', async () => {
-			const answer = ask('اسمك إيه؟');
+			for (const message of trickyStrings) {
+				terminal.restore();
+				terminal = mockTerminal(80);
+				const answer = ask(message);
 
-			press('Omar');
+				press('Omar');
 
-			assert.deepEqual(terminal.screen.lines(), ['اسمك إيه؟', 'Omar']);
+				assert.deepEqual(terminal.screen.lines(), [message, 'Omar'], failedOn(message));
 
-			press('\r');
-			await answer;
+				press('\r');
+				await answer;
+			}
 		});
 	});
 
 	describe('Typed text', () => {
 		it('Returns the text as typed, in any language and with its spaces', async () => {
-			for (const text of ['Omar', 'عمر أحمد', '오마르', '👨‍👩‍👧 🇪🇬', '  spaced  out  ', '--flag=value']) {
-				assert.equal(await answerWith([text, '\r']), text);
+			for (const text of [...trickyStrings, '  spaced  out  ']) {
+				assert.equal(await answerWith([text, '\r']), text, failedOn(text));
 			}
 		});
 

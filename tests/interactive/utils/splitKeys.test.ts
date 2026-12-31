@@ -1,6 +1,7 @@
 import { describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { splitKeys } from './index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 const up = '\x1b[A';
 const down = '\x1b[B';
@@ -10,9 +11,9 @@ const left = '\x1b[D';
 describe('splitKeys', () => {
 	describe('Text', () => {
 		it('Splits letters of any language one by one', () => {
-			assert.deepEqual(splitKeys('abc'), ['a', 'b', 'c']);
-			assert.deepEqual(splitKeys('عمر'), ['ع', 'م', 'ر']);
-			assert.deepEqual(splitKeys('한글'), ['한', '글']);
+			for (const text of trickyStrings) {
+				assert.deepEqual(splitKeys(text), Array.from(text), failedOn(text));
+			}
 		});
 
 		it('Keeps spaces, tabs and emojis as their own keys', () => {

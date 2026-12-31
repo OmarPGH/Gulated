@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mockTerminal } from '../fakeScreen.ts';
 import { redrawText, placeCursor, textUpToCursor } from './index.ts';
 import { tabWidth } from '../constants/index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 const columns = 10;
 let terminal = mockTerminal(columns);
@@ -95,5 +96,16 @@ describe('placeCursor', () => {
 		redrawText(textUpToCursor(text, 10), 'xyz', columns);
 
 		assert.deepEqual(terminal.screen.lines(), ['xyz']);
+	});
+
+	it('Goes back to the start of any text', () => {
+		for (const text of trickyStrings) {
+			terminal.restore();
+			terminal = mockTerminal(columns);
+
+			draw(text, 0);
+
+			assert.deepEqual(position(), [0, 0], failedOn(text));
+		}
 	});
 });

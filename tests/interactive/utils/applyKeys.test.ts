@@ -2,6 +2,7 @@ import { describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { applyKeys } from './index.ts';
 import { inputStatus } from '../constants/index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 describe('applyKeys', () => {
 	it('Adds a typed letter to the end of the text', () => {
@@ -116,5 +117,11 @@ describe('applyKeys', () => {
 		const result = applyKeys('ac', 'b', 1);
 
 		assert.deepEqual(result, { text: 'abc', cursor: 2 });
+	});
+
+	it('Keeps any pasted text exactly as it is', () => {
+		for (const text of trickyStrings) {
+			assert.equal(applyKeys('', text).text, text, failedOn(text));
+		}
 	});
 });

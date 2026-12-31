@@ -1,6 +1,7 @@
 import { describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { countRowsAbove, endPosition } from './index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 describe('countRowsAbove', () => {
 	it('Is 0 for an empty text', () => {
@@ -62,5 +63,14 @@ describe('endPosition', () => {
 
 	it('Moves a wide character down when only one column is left', () => {
 		assert.deepEqual(endPosition('a'.repeat(9) + '😀', 10), { row: 1, col: 2 });
+	});
+
+	it('Never passes the width for any text', () => {
+		for (const text of trickyStrings) {
+			const { row, col } = endPosition(text, 10);
+
+			assert.ok(col <= 10, failedOn(text));
+			assert.equal(countRowsAbove(text, 10), row, failedOn(text));
+		}
 	});
 });

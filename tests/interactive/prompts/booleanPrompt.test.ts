@@ -4,6 +4,7 @@ import { booleanPrompt } from './index.ts';
 import { booleanQuestion } from '../constants/index.ts';
 import { mockTerminal } from '../fakeScreen.ts';
 import { mockRawMode, press } from '../fakeKeyboard.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 let terminal: ReturnType<typeof mockTerminal>;
 let rawMode: ReturnType<typeof mockRawMode>;
@@ -34,12 +35,12 @@ describe('booleanPrompt', () => {
 		});
 
 		it('Asks the given message in any language and on many lines', async () => {
-			for (const message of ['Debug mode?', 'تشغل الـdebug؟', '디버그 모드? 🐞', 'First line\nSecond line']) {
+			for (const message of [...trickyStrings, 'First line\nSecond line']) {
 				const answer = ask(message);
 				press('y');
 				await answer;
 
-				assert.deepEqual(terminal.screen.lines().slice(-message.split('\n').length - 1, -1), message.split('\n'));
+				assert.deepEqual(terminal.screen.lines().slice(-message.split('\n').length - 1, -1), message.split('\n'), failedOn(message));
 			}
 		});
 	});

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mockTerminal } from '../fakeScreen.ts';
 import { write, writeLine, getColumns } from './index.ts';
 import { defaultColumns } from '../constants/index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 function printedBy(print: () => void) {
 	const spy = spyOn(process.stdout, 'write').mockImplementation(() => true);
@@ -18,11 +19,11 @@ function printedBy(print: () => void) {
 describe('write', () => {
 	describe('Printing', () => {
 		it('Prints the text exactly as it is given', () => {
-			const text = 'a\tb 😀 عمر \x1b[J';
+			const texts = [...trickyStrings, 'a\tb \x1b[J'];
 
-			const printed = printedBy(() => write(text));
-
-			assert.deepEqual(printed, [text]);
+			for (const text of texts) {
+				assert.deepEqual(printedBy(() => write(text)), [text], failedOn(text));
+			}
 		});
 
 		it('Adds a new line after the text, even when the text is empty', () => {

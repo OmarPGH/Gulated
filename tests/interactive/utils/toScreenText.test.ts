@@ -2,6 +2,7 @@ import { describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { toScreenText } from './index.ts';
 import { tabWidth } from '../constants/index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 describe('toScreenText', () => {
 	it('Replaces every tab character with spaces', () => {
@@ -14,7 +15,9 @@ describe('toScreenText', () => {
 	});
 
 	it('Leaves a text without tabs as it is', () => {
-		assert.equal(toScreenText('a b 😀 عمر'), 'a b 😀 عمر');
+		for (const text of trickyStrings) {
+			assert.equal(toScreenText(text), text, failedOn(text));
+		}
 		assert.equal(toScreenText(''), '');
 	});
 
