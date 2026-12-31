@@ -2,12 +2,9 @@ import { afterEach, beforeEach, describe, it, spyOn } from 'bun:test';
 import assert from 'node:assert/strict';
 import { readChoice } from './index.ts';
 import { booleanAnswers } from '../constants/index.ts';
+import { mockRawMode, press } from '../fakeKeyboard.ts';
 
-const originalRawMode = process.stdin.setRawMode;
-
-function press(keys: string) {
-	process.stdin.emit('data', Buffer.from(keys));
-}
+let rawMode: ReturnType<typeof mockRawMode>;
 
 function askYesNo(defaultVal?: boolean) {
 	return readChoice((key) => booleanAnswers[key], defaultVal);
@@ -15,11 +12,11 @@ function askYesNo(defaultVal?: boolean) {
 
 describe('readChoice', () => {
 	beforeEach(() => {
-		process.stdin.setRawMode = () => process.stdin;
+		rawMode = mockRawMode();
 	});
 
 	afterEach(() => {
-		process.stdin.setRawMode = originalRawMode;
+		rawMode.restore();
 	});
 
 	describe('Typed answers', () => {

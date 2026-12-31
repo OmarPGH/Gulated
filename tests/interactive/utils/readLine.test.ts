@@ -1,26 +1,23 @@
 import { afterEach, beforeEach, describe, it, spyOn } from 'bun:test';
 import assert from 'node:assert/strict';
 import { mockTerminal } from '../fakeScreen.ts';
+import { mockRawMode, press } from '../fakeKeyboard.ts';
 import { readLine } from './index.ts';
 
 const columns = 10;
 const left = '\x1b[D';
-const originalRawMode = process.stdin.setRawMode;
+let rawMode: ReturnType<typeof mockRawMode>;
 let terminal: ReturnType<typeof mockTerminal>;
-
-function press(keys: string) {
-	process.stdin.emit('data', Buffer.from(keys));
-}
 
 describe('readLine', () => {
 	beforeEach(() => {
 		terminal = mockTerminal(columns);
-		process.stdin.setRawMode = () => process.stdin;
+		rawMode = mockRawMode();
 	});
 
 	afterEach(() => {
 		terminal.restore();
-		process.stdin.setRawMode = originalRawMode;
+		rawMode.restore();
 	});
 
 	it('Returns the whole text on Enter with the cursor in the middle', async () => {

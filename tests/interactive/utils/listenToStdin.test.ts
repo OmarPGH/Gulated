@@ -1,14 +1,12 @@
-import { afterEach, beforeEach, describe, it } from 'bun:test';
+import { afterEach, beforeEach, describe, it, spyOn } from 'bun:test';
 import assert from 'node:assert/strict';
 import { listenToStdin } from './index.ts';
+import { mockRawMode, press } from '../fakeKeyboard.ts';
 
-const originalRawMode = process.stdin.setRawMode;
-let rawModes: boolean[];
+let rawMode: ReturnType<typeof mockRawMode>;
 let listenersBefore: number;
-
-function press(keys: string) {
-	process.stdin.emit('data', Buffer.from(keys));
-}
+let resume: ReturnType<typeof spyOn>;
+let pause: ReturnType<typeof spyOn>;
 
 function listenUntil(lastChunk: string, chunks: string[] = []) {
 	return listenToStdin<string>((chunk, finish) => {
@@ -19,26 +17,25 @@ function listenUntil(lastChunk: string, chunks: string[] = []) {
 
 describe('listenToStdin', () => {
 	beforeEach(() => {
-		rawModes = [];
-		process.stdin.setRawMode = (mode) => {
-			rawModes.push(mode);
-			return process.stdin;
-		};
+		rawMode = mockRawMode();
 		listenersBefore = process.stdin.listenerCount('data');
+		process.stdin.pause();
+		resume = spyOn(process.stdin, 'resume');
+		pause = spyOn(process.stdin, 'pause');
 	});
 
 	afterEach(() => {
-		process.stdin.setRawMode = originalRawMode;
+		rawMode.restore();
+		resume.mockRestore();
+		pause.mockRestore();
 	});
 
 	describe('While listening', () => {
 		it('Turns raw mode on and starts reading before any key is pressed', async () => {
-			process.stdin.pause();
-
 			const answer = listenUntil('q');
 
-			assert.deepEqual(rawModes, [true]);
-			assert.equal(process.stdin.isPaused(), false);
+			assert.deepEqual(rawMode.modes, [true]);
+			assert.ok(resume.mock.calls.length > 0);
 
 			press('q');
 			await answer;
@@ -65,8 +62,8 @@ describe('listenToStdin', () => {
 			press('q');
 			await answer;
 
-			assert.deepEqual(rawModes, [true, false]);
-			assert.equal(process.stdin.isPaused(), true);
+			assert.deepEqual(rawMode.modes, [true, false]);
+			assert.equal(pause.mock.calls.length, 1);
 			assert.equal(process.stdin.listenerCount('data'), listenersBefore);
 		});
 
@@ -90,7 +87,7 @@ describe('listenToStdin', () => {
 			press('b');
 
 			assert.equal(await second, 'finished');
-			assert.deepEqual(rawModes, [true, false, true, false]);
+			assert.deepEqual(rawMode.modes, [true, false, true, false]);
 		});
 	});
 
@@ -104,8 +101,8 @@ describe('listenToStdin', () => {
 			press('a');
 
 			await assert.rejects(answer, (error) => error === failure);
-			assert.deepEqual(rawModes, [true, false]);
-			assert.equal(process.stdin.isPaused(), true);
+			assert.deepEqual(rawMode.modes, [true, false]);
+			assert.equal(pause.mock.calls.length, 1);
 			assert.equal(process.stdin.listenerCount('data'), listenersBefore);
 		});
 	});
