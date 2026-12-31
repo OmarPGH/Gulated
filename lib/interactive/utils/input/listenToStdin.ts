@@ -7,8 +7,14 @@ export async function listenToStdin<T>(handleChunk: ChunkHandler<T>): Promise<T>
 	let onData: ((data: Buffer) => void) | undefined;
 
 	try {
-		return await new Promise<T>((resolve) => {
-			onData = (data: Buffer) => handleChunk(data.toString(), resolve);
+		return await new Promise<T>((resolve, reject) => {
+			onData = (data: Buffer) => {
+				try {
+					handleChunk(data.toString(), resolve);
+				} catch (error) {
+					reject(error);
+				}
+			};
 
 			process.stdin.on('data', onData);
 		});

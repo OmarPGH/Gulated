@@ -2,6 +2,7 @@ import { afterEach, describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { mockTerminal } from '../fakeScreen.ts';
 import { redrawText, writeLine, removeLastChar } from './index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 const columns = 20;
 let terminal = mockTerminal(columns);
@@ -136,6 +137,28 @@ describe('redrawText', () => {
 			const screen = setup();
 			typeText('بَ'.repeat(20));
 			assert.deepEqual(screen.lines(), ['بَ'.repeat(20)]);
+		});
+	});
+
+	describe('any text', () => {
+		it('Shows every character while typing and leaves nothing after deleting', () => {
+			const withoutSpaces = (text: string) => text.replaceAll(' ', '');
+
+			for (const text of trickyStrings) {
+				const screen = setup();
+				let remaining = typeText(text);
+
+				assert.equal(withoutSpaces(screen.lines().join('')), withoutSpaces(text), failedOn(text));
+
+				while (remaining.length > 0) {
+					const next = removeLastChar(remaining);
+					redraw(remaining, next);
+					remaining = next;
+				}
+
+				assert.deepEqual(screen.lines(), [], failedOn(text));
+				terminal.restore();
+			}
 		});
 	});
 

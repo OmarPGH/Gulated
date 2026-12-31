@@ -1,9 +1,15 @@
 import { describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { charWidth, splitChars } from './index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 describe('charWidth', () => {
 	describe('splitChars', () => {
+		it('Loses nothing from any text', () => {
+			for (const text of trickyStrings) {
+				assert.equal(splitChars(text).join(''), text, failedOn(text));
+			}
+		});
 		it('Keeps an emoji as one character', () => {
 			assert.deepEqual(splitChars('a😀b'), ['a', '😀', 'b']);
 		});

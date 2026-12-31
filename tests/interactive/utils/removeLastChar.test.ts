@@ -1,6 +1,7 @@
 import { describe, it } from 'bun:test';
 import assert from 'node:assert/strict';
 import { removeLastChar } from './index.ts';
+import { trickyStrings, failedOn } from '../../trickyStrings.ts';
 
 describe('removeLastChar', () => {
 	it('Removes the last latin letter', () => {
@@ -20,5 +21,18 @@ describe('removeLastChar', () => {
 	});
 	it('Keeps an empty text empty', () => {
 		assert.equal(removeLastChar(''), '');
+	});
+	it('Removes one whole character at a time from any text', () => {
+		for (const text of trickyStrings) {
+			const chars = Array.from(new Intl.Segmenter().segment(text), ({ segment }) => segment);
+			let remaining = text;
+
+			while (chars.length > 0) {
+				chars.pop();
+				remaining = removeLastChar(remaining);
+
+				assert.equal(remaining, chars.join(''), failedOn(text));
+			}
+		}
 	});
 });
